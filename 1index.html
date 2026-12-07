@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Clinic Records</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1d2730;--mute:#66737f;--line:#dde3e8;--pri:#0f6e6a;--pri2:#e3f2f1;--red:#b3261e;--redbg:#fdecea;--amb:#8a5a00;--ambbg:#fff4dc;--grn:#1e6b34;--grnbg:#e5f4e8;--blu:#1f4f8f;--blubg:#e6eefa;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.2}
+h2{font-size:20px}h3{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 10px}
+a{color:var(--pri)}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.topin{max-width:1150px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:16px;margin-right:auto}
+.who{color:var(--mute);font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav{max-width:1150px;margin:0 auto;display:flex;gap:4px;padding:0 12px;overflow-x:auto}
+.nav button{border:0;background:none;padding:10px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;color:var(--mute);font-weight:600}
+.nav button.on{color:var(--pri);border-color:var(--pri)}
+.count{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;margin-left:4px;text-align:center}
+main{max-width:1150px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 14px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f>span{font-size:13px;font-weight:600;color:#3a4652}
+.f.full{grid-column:1/-1}.f.half{grid-column:span 2}
+.req{color:var(--red)}
+input[type=text],input[type=tel],input[type=number],input[type=date],input[type=password],input[type=search],select,textarea{width:100%;border:1px solid #c7d0d8;border-radius:8px;padding:9px 10px;background:#fff;min-height:40px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0;border-color:var(--pri)}
+.btn{border:1px solid #c7d0d8;background:#fff;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:40px}
+.btn:hover{background:#f0f3f5}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:5px 10px;min-height:32px;font-size:13px}
+.btn.danger{color:var(--red);border-color:#e6b5b1}
+.btn.link{border:0;background:none;color:var(--pri);padding:4px 6px;min-height:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #c7d0d8;border-radius:8px;overflow:hidden;background:#fff}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:8px 14px;border-right:1px solid #e3e8ec}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--pri);color:#fff}
+.seg input:focus-visible+span{outline:2px solid var(--pri)}
+.check{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
+.check input{width:18px;height:18px}
+.sec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.sec:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-draft{background:#eef1f3;color:#55616c}.b-ready{background:var(--blubg);color:var(--blu)}
+.b-followup{background:var(--ambbg);color:var(--amb)}.b-surgery{background:#f1e8fb;color:#5b2d91}
+.b-complete{background:var(--grnbg);color:var(--grn)}.b-over{background:var(--redbg);color:var(--red)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.alert{background:var(--redbg);color:var(--red);border-radius:8px;padding:8px 12px;font-weight:600}
+.note{background:var(--ambbg);color:#5d4300;border-radius:8px;padding:10px 12px;font-size:14px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#f6fafa}
+.tablewrap{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.results{border:1px solid var(--line);border-radius:8px;margin-top:6px;background:#fff;max-height:340px;overflow:auto}
+.res{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.res:last-child{border-bottom:0}.res:hover{background:#f6fafa}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px}
+.kv div b{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+.kv .full{grid-column:1/-1}
+.pre{white-space:pre-wrap}
+.medrow{display:grid;grid-template-columns:2fr 1fr 2fr 1fr auto;gap:8px;margin-bottom:8px;align-items:end}
+.rem{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rem:last-child{border-bottom:0}
+.remform{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:8px}
+.remform select{width:auto;flex:0 0 220px}.remform input{flex:1 1 200px;width:auto}
+.loginbox{max-width:420px;margin:8vh auto;padding:0 16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2730;color:#fff;padding:10px 18px;border-radius:8px;z-index:50;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+details summary{cursor:pointer;font-weight:600;color:var(--pri)}
+.log{font-size:13px;margin:8px 0 0;padding:0;list-style:none}
+.log li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.sticky-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+@media (max-width:760px){
+ .grid,.kv{grid-template-columns:1fr 1fr}.f.half{grid-column:1/-1}
+ .medrow{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--line);border-radius:8px}
+ .medrow .f:first-child,.medrow .f:nth-child(3){grid-column:1/-1}
+ table.resp thead{display:none}
+ table.resp tr{display:block;border-bottom:1px solid var(--line);padding:8px 4px}
+ table.resp td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 8px;text-align:right}
+ table.resp td::before{content:attr(data-l);font-weight:600;color:var(--mute);text-align:left}
+ .sticky-actions{position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin:0 -2px}
+ .sticky-actions .btn{flex:1}
+}
+@media (max-width:420px){.grid,.kv{grid-template-columns:1fr}}
+@media print{.top,.sticky-actions,.btn{display:none!important}}
+.stale{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--blubg);color:var(--blu);border:1px solid #b9cdee;padding:8px 12px;border-radius:8px;z-index:40;display:flex;gap:10px;align-items:center;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.pbtns{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle}
+.pbtn{display:inline-block;padding:3px 10px;border-radius:14px;border:1px solid #c7d0d8;background:#fff;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
+.pbtn:hover{background:#f0f3f5}.pbtn.wa{background:#e7f7ec;border-color:#9fd8b2;color:#146c35}
+.lock{display:inline-block;font-size:11px;font-weight:700;color:#5b2d91;background:#f1e8fb;border-radius:10px;padding:1px 8px;text-transform:none;letter-spacing:0;vertical-align:middle;margin-left:6px}
+.kv .half{grid-column:span 2}
+.filelist{border:1px solid var(--line);border-radius:8px}
+.file{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.file:last-child{border-bottom:0}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;background:#eef1f3}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.ph{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#eef1f3;display:block}
+.ph button{position:absolute;top:6px;right:6px;background:#fff}
+@media (max-width:760px){.kv .half{grid-column:1/-1}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ===== Settings ===== */
+const SUPABASE_URL='https://dalkkmjcekrwtdjchvpi.supabase.co';
+const SUPABASE_KEY='sb_publishable_wkWeSFQy1aOxl0gRfAwo3Q_vH6bR6BV'; // public key — safe in the page; data is protected by database rules
+const CLINIC_NAME='Clinic', CURRENCY='EGP', COUNTRY_CODE='20', IDLE_MIN=15;
+const B_INV='investigations', B_PHOTO='surgery-photos';
+
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let ME=null, S=null, AUTH='login', AUTH_MSG='', RECOVERY=false;
+let VIEW='patients', CUR=null, SID=null, DIRTY=false, idleT=null, chan=null, reloadT=null, BUSY=false;
+const Q={intake:'',doctor:'',list:''}; let LIST_FILTER='';
+
+/* ===== Helpers ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const fmtD=s=>{if(!s)return'—';const[y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const fmtDT=t=>t?new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const money=v=>v===''||v==null?'—':Number(v).toLocaleString()+' '+CURRENCY;
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const isAdmin=()=>!!ME?.is_admin, isDoctor=()=>ME?.role==='doctor';
+const roleName=r=>r==='doctor'?'Doctor':'Admin';
+const userName=id=>S?.users.find(u=>u.id===id)?.full_name||(id?'Staff':'System');
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+const pById=id=>S.patients.find(p=>p.id===id);
+const notesOf=id=>S.notes[id]||{};
+function friendly(e){const m=e?.message||String(e);
+ if(e?.code==='23505'||/duplicate key/i.test(m))return'That clinic ID is already used by another patient. Search for it instead of creating a duplicate.';
+ if(/Failed to fetch|NetworkError|network/i.test(m))return'No internet connection. Check the connection and try again — nothing was saved.';
+ if(/row-level security|permission denied|Unauthorized|403/i.test(m))return'Your account is not allowed to do this.';
+ return m}
+async function audit(action,details,p){try{await sb.from('audit_log').insert({user_id:ME.id,user_name:ME.full_name,action,details:details||'',patient_id:p?.id||null,patient_label:p?`${p.name} (${p.clinicId})`:''})}catch(e){}}
+
+/* Phone: call + WhatsApp (local numbers like 010… are turned into +20 10…) */
+function intl(phone){let s=String(phone||'').trim();if(!s)return'';const plus=s.startsWith('+');let d=s.replace(/\D/g,'');if(!d)return'';
+ if(plus)return d;if(d.startsWith('00'))return d.slice(2);if(d.startsWith('0'))return COUNTRY_CODE+d.slice(1);if(d.length===10&&d.startsWith('1'))return COUNTRY_CODE+d;return d}
+function phoneBtns(phone){const n=intl(phone);if(!n)return'';
+ return`<span class="pbtns"><a class="pbtn" href="tel:+${n}" title="Call ${esc(phone)}">📞 Call</a><a class="pbtn wa" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer" title="WhatsApp ${esc(phone)}">WhatsApp</a></span>`}
+const phoneLine=phone=>phone?`${esc(phone)} ${phoneBtns(phone)}`:'—';
+
+/* Status: a patient is "ready for doctor" when admin marked them ready and the doctor has not yet seen this appointment */
+const STATUS={draft:'Admin draft',ready:'Ready for doctor',followup:'Follow-up needed',surgery:'Surgery planned',complete:'Visit complete'};
+const newVisit=p=>!p.lastVisit||(p.appt&&p.lastVisit<p.appt);
+const needsDoctor=p=>p.nurseStatus==='ready'&&!!p.appt&&newVisit(p);
+function statusKey(p){if(newVisit(p))return p.nurseStatus==='ready'?'ready':'draft';return p.plan?.status||'complete'}
+const badge=k=>`<span class="badge b-${k}">${STATUS[k]}</span>`;
+function range(w){if(!w)return null;if(w.mode==='date'&&w.date)return{from:w.date,to:w.date};if(w.mode==='window'&&w.from)return{from:w.from,to:w.to||w.from};return null}
+function winText(w){const r=range(w);if(!r)return'—';return r.from===r.to?fmtD(r.from):`${fmtD(r.from)} – ${fmtD(r.to)}`}
+function matches(p,q){q=q.trim().toLowerCase();if(!q)return true;const dq=q.replace(/\D/g,'');
+ return p.name.toLowerCase().includes(q)||String(p.clinicId).toLowerCase().includes(q)||(dq.length>=3&&String(p.phone).replace(/\D/g,'').includes(dq))}
+const nextAppt=p=>p.appt&&p.appt>=today()?p.appt:'';
+
+/* ===== Data (Supabase) ===== */
+const mapC=x=>({id:x.id,t:x.created_at,u:x.created_by,un:x.created_by_name,type:x.type,key:x.due_key,outcome:x.outcome,note:x.note});
+const mapP=(r,contacts)=>({id:r.id,clinicId:r.clinic_id,name:r.name,age:r.age==null?'':String(r.age),phone:r.phone||'',ec:Object.assign({name:'',rel:'',phone:''},r.ec||{}),
+ appt:r.appt||'',kind:r.kind||'',allergies:r.allergies||'',nurseNotes:r.nurse_notes||'',nurseStatus:r.nurse_status,plan:r.plan,lastVisit:r.last_visit||'',contacts,
+ created:{t:r.created_at,u:r.created_by},updated:{t:r.updated_at,u:r.updated_by},updatedAt:r.updated_at,sample:r.is_sample});
+async function fetchAll(table,order){let out=[];for(let i=0;;i+=1000){const{data,error}=await sb.from(table).select('*').order(order,{ascending:true}).range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break}return out}
+async function loadAll(){const doc=isDoctor();
+ const[p,c,u,inv,n,sg]=await Promise.all([fetchAll('patients','created_at'),fetchAll('contacts','created_at'),fetchAll('profiles','created_at'),fetchAll('investigations','created_at'),
+  doc?fetchAll('doctor_notes','created_at'):[],doc?fetchAll('surgeries','created_at'):[]]);
+ const byP={};c.forEach(x=>(byP[x.patient_id]=byP[x.patient_id]||[]).push(mapC(x)));
+ const notes={};n.forEach(x=>notes[x.patient_id]=x.data||{});
+ S={patients:p.map(r=>mapP(r,byP[r.id]||[])),users:u,inv,notes,surg:sg}}
+function subscribe(){if(chan)return;let c=sb.channel('clinic-records');
+ ['patients','contacts','investigations','doctor_notes'].forEach(t=>c=c.on('postgres_changes',{event:'*',schema:'public',table:t},onRemote));chan=c.subscribe()}
+function onRemote(){clearTimeout(reloadT);reloadT=setTimeout(refresh,500)}
+async function refresh(force){if(!S||BUSY)return;try{await loadAll()}catch(e){return}
+ if(CUR&&CUR!=='new'&&!pById(CUR))CUR=null;
+ const typing=document.activeElement&&document.activeElement.matches('main input,main textarea,main select');
+ if(!force&&(DIRTY||typing)){showStale();return}
+ const y=window.scrollY;render();window.scrollTo(0,y)}
+function showStale(){if($('#stale'))return;const b=document.createElement('div');b.id='stale';b.className='stale';
+ b.innerHTML=`New changes from other staff. <button class="btn sm" data-act="applystale">Refresh</button>`;document.body.appendChild(b)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+setInterval(()=>{if(!document.hidden)refresh()},60000);
+
+/* Files: shrink photos before upload, open private files with short-lived links */
+async function shrink(f){if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type))return f;
+ try{const bmp=await createImageBitmap(f);const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));return b||f}catch(e){return f}}
+async function openFile(bucket,path){const w=window.open('','_blank');const{data,error}=await sb.storage.from(bucket).createSignedUrl(path,600);
+ if(error){w&&w.close();return alert(friendly(error))}if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
+async function uploadFiles(bucket,prefix,files,each){let n=0;for(const f of files){if(f.size>25e6){alert(`${f.name} is larger than 25 MB and was skipped.`);continue}
+ const blob=await shrink(f);const type=blob.type||f.type||'application/octet-stream';const ext=type==='image/jpeg'?'jpg':type==='application/pdf'?'pdf':(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const path=`${prefix}/${uid()}.${ext}`;const up=await sb.storage.from(bucket).upload(path,blob,{contentType:type,upsert:false});if(up.error)throw up.error;
+ if(each)await each(path,f,blob,type);n++}return n}
+
+/* ===== Auth ===== */
+async function afterAuth(){const{data:{user}}=await sb.auth.getUser();if(!user){ME=null;S=null;render();return}
+ const{data:prof,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+ if(error){AUTH_MSG=friendly(error);ME=null;render();return}
+ ME=prof||{id:user.id,email:user.email,full_name:'',active:false};
+ if(!ME.active||!ME.role){S=null;render();return}
+ await loadAll();subscribe();render();bumpIdle()}
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;render()}
+ if(ev==='SIGNED_OUT'){ME=null;S=null;if(chan){sb.removeChannel(chan);chan=null}render()}});
+function bumpIdle(){if(!S)return;clearTimeout(idleT);idleT=setTimeout(()=>signOut('Signed out after '+IDLE_MIN+' minutes without activity.'),IDLE_MIN*60000)}
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,bumpIdle,{passive:true}));
+async function signOut(msg){document.querySelectorAll('.toast').forEach(t=>t.remove());AUTH_MSG=msg||'';AUTH='login';DIRTY=false;CUR=null;SID=null;Q.intake=Q.doctor=Q.list='';clearTimeout(idleT);await sb.auth.signOut();ME=null;S=null;render()}
+
+/* ===== Sample data (fictional) ===== */
+function sampleData(){const t=today();
+ const pl=o=>Object.assign({surgery:{planned:false,price:'',dateMode:'none',date:''},fu:{mode:'none',date:'',from:'',to:''},breast:{on:false,us:'',ck:{mode:'none',date:'',from:'',to:''}},status:'followup'},o);
+ const rows=[
+  [{name:'Laila Sample',clinic_id:'S-1001',age:42,phone:'0100 000 0001',ec:{name:'Sami Sample',rel:'Husband',phone:'0100 000 0101'},appt:addDays(t,-14),last_visit:addDays(t,-14),nurse_notes:'Palpable lump left breast, noticed 1 month ago.',
+    plan:pl({breast:{on:true,us:addDays(t,-2),ck:{mode:'window',date:'',from:addDays(t,10),to:addDays(t,17)}}})},{diagnosis:'Fibroadenoma, left breast (sample)',notes:'2 cm mobile lump.',instructions:'Breast ultrasound before check-up.'}],
+  [{name:'Omar Test',clinic_id:'S-1002',age:55,phone:'0100 000 0002',ec:{name:'Hana Test',rel:'Daughter',phone:'0100 000 0102'},appt:addDays(t,-7),last_visit:addDays(t,-7),kind:'returning',allergies:'Penicillin',
+    plan:pl({surgery:{planned:true,price:'18000',dateMode:'agreed',date:addDays(t,21)},fu:{mode:'date',date:addDays(t,5),from:'',to:''},status:'surgery'})},{diagnosis:'Right inguinal hernia (sample)',procedure:'Open mesh hernia repair',meds:[{name:'Paracetamol',dose:'1 g',instructions:'Every 8 hours if needed',duration:'5 days'}]}],
+  [{name:'Hoda Demo',clinic_id:'S-1003',age:36,phone:'0100 000 0003',ec:{name:'Ali Demo',rel:'Brother',phone:'0100 000 0103'},allergies:'Latex',nurse_notes:'Referred for gallbladder assessment.'},null],
+  [{name:'Karim Example',clinic_id:'S-1004',age:61,phone:'0100 000 0004',appt:addDays(t,-20),last_visit:addDays(t,-20),kind:'returning',plan:pl({fu:{mode:'date',date:addDays(t,-5),from:'',to:''}})},{diagnosis:'Post-op wound check (sample)'}],
+  [{name:'Nadia Sample',clinic_id:'S-1005',age:48,phone:'0100 000 0005',appt:addDays(t,-30),last_visit:addDays(t,-30),kind:'returning',plan:pl({breast:{on:true,us:addDays(t,3),ck:{mode:'date',date:addDays(t,30),from:'',to:''}}})},{diagnosis:'Benign breast cyst (sample)'}],
+  [{name:'Youssef Demo',clinic_id:'S-1006',age:29,phone:'0100 000 0006',appt:addDays(t,-3),last_visit:addDays(t,-3),plan:pl({surgery:{planned:true,price:'6500',dateMode:'none',date:''},status:'complete'})},{diagnosis:'Lipoma, back (sample)',procedure:'Excision under local'}],
+  [{name:'Mariam Test',clinic_id:'S-1007',age:33,phone:'0100 000 0007',appt:addDays(t,1),nurse_status:'draft',allergies:''},null]];
+ return rows.map(([r,n])=>[Object.assign({age:null,phone:'',ec:{name:'',rel:'',phone:''},appt:t,kind:'new',allergies:'None known',nurse_notes:'',nurse_status:'ready',plan:null,last_visit:null,is_sample:true},r),n])}
+
+/* ===== Reminders ===== */
+const RESOLVED=new Set(['Follow-up booked','Check-up booked','Ultrasound booked','Patient attended','Patient declined']);
+const OUTCOMES={followup:['Follow-up booked','Patient attended','No answer','Call back later','Wrong number','Patient declined','Other'],
+ checkup:['Check-up booked','Patient attended','No answer','Call back later','Wrong number','Patient declined','Other'],
+ ultrasound:['Ultrasound booked','No answer','Call back later','Wrong number','Patient declined','Other']};
+const TYPE_LABEL={followup:'Follow-up',checkup:'Breast check-up',ultrasound:'Call to book breast ultrasound'};
+function lastContact(p,type,key){const c=p.contacts.filter(x=>x.type===type&&x.key===key);return c[c.length-1]||null}
+function reminders(){const t=today(),soon=addDays(t,7),out=[];
+ for(const p of S.patients){const d=p.plan;if(!d)continue;
+  const push=(type,r)=>{if(!r)return;const key=r.from+'|'+r.to;const last=lastContact(p,type,key);
+   if(last&&RESOLVED.has(last.outcome))return;if(r.from>soon)return;out.push({p,type,r,key,last,overdue:r.to<t})};
+  push('followup',range(d.fu));
+  if(d.breast?.on){if(d.breast.us)push('ultrasound',{from:d.breast.us,to:d.breast.us});push('checkup',range(d.breast.ck))}}
+ return out.sort((a,b)=>a.r.from.localeCompare(b.r.from))}
+function fuOverdue(p){const r=range(p.plan?.fu);if(!r||r.to>=today())return false;const l=lastContact(p,'followup',r.from+'|'+r.to);return!(l&&RESOLVED.has(l.outcome))}
+
+/* ===== Rendering ===== */
+const app=$('#app');
+function render(){
+ $('#stale')?.remove();
+ if(RECOVERY){app.innerHTML=recoveryView();return}
+ if(!ME){app.innerHTML=authView();setTimeout(()=>$('#lu')?.focus());return}
+ if(!S){app.innerHTML=pendingView();return}
+ if(!isDoctor()&&(VIEW==='doctor'||VIEW==='surgery'))VIEW='intake';
+ if(!isAdmin()&&(VIEW==='admin'||VIEW==='activity'))VIEW='patients';
+ const n=reminders().length;
+ const tabs=[['patients','Patients'],['intake','Admin page']];if(isDoctor())tabs.push(['doctor','Doctor page']);
+ tabs.push(['reminders',`Reminders${n?`<span class="count">${n}</span>`:''}`]);
+ if(isAdmin())tabs.push(['activity','Activity log'],['admin','Staff & backup']);
+ const on=v=>VIEW===v||(v==='doctor'&&VIEW==='surgery');
+ app.innerHTML=`<div class="top"><div class="topin"><div class="brand">${esc(CLINIC_NAME)} · Records</div>
+  <div class="who"><span>${esc(ME.full_name)} · ${roleName(ME.role)}${ME.is_admin?' · Manager':''}</span>
+  <button class="btn sm" data-act="go" data-v="account">My password</button><button class="btn sm" data-act="logout">Sign out</button></div></div>
+  <nav class="nav">${tabs.map(([v,l])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${l}</button>`).join('')}</nav></div>
+  <main>${({patients:listView,intake:intakeView,doctor:doctorView,surgery:surgeryView,reminders:remView,activity:activityView,admin:adminView,account:accountView}[VIEW]||listView)()}</main>`;
+ DIRTY=false;document.querySelectorAll('form').forEach(syncShow);
+ const h=$('[data-hist]');if(h)fillHistory(h.dataset.hist);
+ if(VIEW==='activity')fillActivity();
+ const ph=$('[data-photos]');if(ph)fillPhotos(ph.dataset.photos);
+ const th=$('[data-invthumbs]');if(th)fillInvThumbs(th.dataset.invthumbs);
+}
+function authView(){const msg=AUTH_MSG?`<p class="note small">${esc(AUTH_MSG)}</p>`:'';
+ if(AUTH==='signup')return`<div class="loginbox"><div class="card"><h2>New staff account</h2><p class="mute small">After you create it, the clinic manager must approve it before you can see patients.</p>${msg}
+  <form data-form="signup" class="grid" style="grid-template-columns:1fr">${fld('Full name','name','',{req:1})}${fld('Email','email','',{req:1,type:'email',attrs:'autocomplete="email" autocapitalize="none"'})}
+  ${fld('Password (at least 8 characters)','pw','',{req:1,type:'password',attrs:'minlength="8" autocomplete="new-password"'})}${fld('Confirm password','pw2','',{req:1,type:'password',attrs:'autocomplete="new-password"'})}
+  <button class="btn pri">Create account</button></form><p class="small"><button class="btn link" data-act="auth" data-v="login">← Back to sign in</button></p></div></div>`;
+ if(AUTH==='forgot')return`<div class="loginbox"><div class="card"><h2>Reset password</h2>${msg}<form data-form="forgot" class="grid" style="grid-template-columns:1fr">${fld('Your email','email','',{req:1,type:'email',attrs:'autocapitalize="none"'})}<button class="btn pri">Email me a reset link</button></form>
+  <p class="small"><button class="btn link" data-act="auth" data-v="login">← Back to sign in</button></p></div></div>`;
+ return`<div class="loginbox"><div class="card"><h2>${esc(CLINIC_NAME)} · Sign in</h2><p class="mute small">Clinic staff only.</p>${msg}
+ <form data-form="login" class="grid" style="grid-template-columns:1fr">
+ <label class="f"><span>Email</span><input id="lu" name="email" type="email" autocomplete="username" autocapitalize="none" required></label>
+ <label class="f"><span>Password</span><input name="pw" type="password" autocomplete="current-password" required></label>
+ <button class="btn pri" id="lbtn">Sign in</button></form>
+ <p class="small row between"><button class="btn link" data-act="auth" data-v="signup">New staff? Create account</button><button class="btn link" data-act="auth" data-v="forgot">Forgot password?</button></p></div></div>`}
+function pendingView(){return`<div class="loginbox"><div class="card"><h2>Waiting for approval</h2>
+ <p>Your account (${esc(ME.email||'')}) has been created${ME.active===false&&ME.role?' but is deactivated':''}. Ask the clinic manager to approve it on the <b>Staff &amp; backup</b> page.</p>
+ <div class="row"><button class="btn pri" data-act="recheck">Check again</button><button class="btn" data-act="logout">Sign out</button></div></div></div>`}
+function recoveryView(){return`<div class="loginbox"><div class="card"><h2>Choose a new password</h2><form data-form="recover" class="grid" style="grid-template-columns:1fr">
+ ${fld('New password (8+)','pw','',{req:1,type:'password',attrs:'minlength="8" autocomplete="new-password"'})}${fld('Confirm','pw2','',{req:1,type:'password',attrs:'autocomplete="new-password"'})}<button class="btn pri">Save password</button></form></div></div>`}
+
+const fld=(label,name,val,o={})=>`<label class="f ${o.cls||''}" ${o.show?`data-show="${o.show}"`:''}><span>${label}${o.req?' <b class="req">*</b>':''}</span><input name="${name}" type="${o.type||'text'}" value="${esc(val)}" ${o.req?'required':''} ${o.attrs||''}></label>`;
+const area=(label,name,val,rows=3,cls='full')=>`<label class="f ${cls}"><span>${label}</span><textarea name="${name}" rows="${rows}">${esc(val)}</textarea></label>`;
+const radios=(name,opts,val,req)=>`<div class="seg" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}" ${val===v?'checked':''} ${req?'required':''}><span>${l}</span></label>`).join('')}</div>`;
+const LOCK='<span class="lock" title="Visible to doctors only">🔒 Doctors only</span>';
+function syncShow(f){f.querySelectorAll('[data-show]').forEach(el=>{const[n,v]=el.dataset.show.split('=');const c=f.elements[n];if(!c)return;
+ const val=c instanceof RadioNodeList?c.value:(c.type==='checkbox'?(c.checked?'on':''):c.value);el.hidden=val!==v})}
+
+function searchBlock(ctx){const q=Q[ctx];
+ return`<input type="search" placeholder="Find patient: name, clinic ID or phone…" value="${esc(q)}" data-search="${ctx}" autocomplete="off" aria-label="Find patient">
+ <div id="res-${ctx}">${resList(q.trim()?S.patients.filter(p=>matches(p,q)).slice(0,30):[],q)}</div>`}
+function resList(res,q){if(!q.trim())return'';if(!res.length)return`<p class="mute small">No matching patient.</p>`;
+ return`<div class="results">${res.map(p=>`<div class="res" data-act="pick" data-id="${p.id}"><span><b>${esc(p.name)}</b> <span class="mute small">${esc(p.clinicId)} · ${esc(p.age||'?')} y</span></span><span>${badge(statusKey(p))}</span></div>`).join('')}</div>`}
+function historyBlock(p){return`<div class="sec small"><p class="mute">Created by ${esc(userName(p.created.u))} on ${fmtDT(p.created.t)} · Last changed by ${esc(userName(p.updated.u))} on ${fmtDT(p.updated.t)}</p>
+ <details><summary>Change history</summary><ul class="log" data-hist="${p.id}"><li class="mute">Loading…</li></ul></details></div>`}
+async function fillHistory(pid){const{data,error}=await sb.from('audit_log').select('*').eq('patient_id',pid).order('at',{ascending:false}).limit(200);const el=$(`[data-hist="${pid}"]`);if(!el)return;
+ if(error){el.innerHTML=`<li class="mute">Could not load history.</li>`;return}
+ el.innerHTML=data.map(x=>`<li><b>${esc(x.user_name)}</b> · ${fmtDT(x.at)} — ${esc(x.action)}${x.details?`: <span class="mute">${esc(x.details)}</span>`:''}</li>`).join('')||'<li class="mute">No changes yet.</li>'}
+function contactsBlock(p){const c=p.contacts.slice().reverse();if(!c.length)return'';
+ return`<div class="sec small"><details><summary>Contact log (${c.length})</summary><ul class="log">${c.map(x=>`<li>${fmtDT(x.t)} · <b>${esc(x.un)}</b> · ${esc(TYPE_LABEL[x.type])}: <b>${esc(x.outcome)}</b>${x.note?` — ${esc(x.note)}`:''}</li>`).join('')}</ul></details></div>`}
+
+/* Visits & follow-up — what admin staff can see */
+function planCard(p){const d=p.plan||{};const od=fuOverdue(p);const s=d.surgery||{};
+ return`<div class="card"><h3>Visits & follow-up</h3><div class="kv">
+ <div><b>Last visit</b>${fmtD(p.lastVisit)}</div><div><b>Next appointment</b>${fmtD(nextAppt(p))}</div><div><b>Status</b>${badge(statusKey(p))}</div>
+ <div><b>Follow-up due</b>${winText(d.fu)}${od?' <span class="badge b-over">Overdue</span>':''}</div>
+ ${d.breast?.on?`<div><b>Call to book ultrasound</b>${fmtD(d.breast.us)}</div><div><b>Breast check-up</b>${winText(d.breast.ck)}</div>`:''}
+ ${s.planned?`<div><b>Surgery date</b>${s.dateMode==='agreed'?fmtD(s.date):'No date agreed yet'}</div><div><b>Agreed surgery price</b>${money(s.price)}</div>`:''}
+ </div>${contactsBlock(p)}</div>`}
+
+/* Investigations — any staff uploads; only doctors open */
+function invBlock(p){const list=S.inv.filter(x=>x.patient_id===p.id).sort((a,b)=>(b.taken_date||b.created_at).localeCompare(a.taken_date||a.created_at));const doc=isDoctor();
+ return`<div class="card"><h3>Investigations (${list.length})</h3>
+ <div class="row" style="align-items:flex-end;margin-bottom:10px"><label class="f" style="flex:2 1 200px"><span>Label (optional)</span><input type="text" id="inv-label" placeholder="e.g. CBC, breast ultrasound report"></label>
+ <label class="f" style="flex:1 1 150px"><span>Date of test</span><input type="date" id="inv-date" value="${today()}"></label>
+ <label class="btn pri" style="flex:0 0 auto">+ Upload investigation<input type="file" accept="image/*,application/pdf" multiple hidden data-upload-inv="${p.id}"></label></div>
+ ${list.length?`<div class="filelist">${list.map(x=>`<div class="file"><div><b>${esc(x.label||x.file_name)}</b>${x.label&&x.file_name?` <span class="mute small">${esc(x.file_name)}</span>`:''}<br>
+  <span class="small mute">${x.taken_date?'Test date '+fmtD(x.taken_date)+' · ':''}Uploaded by ${esc(x.created_by_name)} · ${fmtDT(x.created_at)}</span></div>
+  ${doc?`<div class="row">${/^image\//.test(x.mime)?`<img class="thumb" alt="" data-invthumb="${esc(x.file_path)}">`:''}<button class="btn sm" data-act="openinv" data-path="${esc(x.file_path)}">Open</button><button class="btn sm danger" data-act="delinv" data-id="${x.id}">Delete</button></div>`:''}</div>`).join('')}</div>`:'<p class="mute small">No investigations uploaded yet.</p>'}
+ ${doc?`<span data-invthumbs="${p.id}" hidden></span>`:'<p class="mute small">Uploaded files can be opened by doctors only.</p>'}</div>`}
+async function fillInvThumbs(pid){const imgs=[...document.querySelectorAll('[data-invthumb]')];if(!imgs.length)return;
+ const{data}=await sb.storage.from(B_INV).createSignedUrls(imgs.map(i=>i.dataset.invthumb),600);(data||[]).forEach((d,i)=>{if(d.signedUrl&&imgs[i])imgs[i].src=d.signedUrl})}
+
+/* --- Patient list --- */
+function filtered(){let ps=S.patients.filter(p=>matches(p,Q.list));if(LIST_FILTER)ps=ps.filter(p=>LIST_FILTER==='overdue'?fuOverdue(p):statusKey(p)===LIST_FILTER);return ps.sort((a,b)=>(b.appt||'').localeCompare(a.appt||''))}
+function listView(){return`<div class="row between" style="margin-bottom:12px"><h2>Patients</h2><button class="btn pri" data-act="newp">+ New patient</button></div>
+ <div class="row" style="margin-bottom:12px"><input type="search" style="flex:1 1 260px;width:auto" placeholder="Search name, clinic ID or phone…" value="${esc(Q.list)}" data-search="list" aria-label="Search patients">
+ <select data-filter style="width:auto;flex:0 0 200px" aria-label="Filter by status"><option value="">All statuses</option>${Object.entries(STATUS).map(([k,l])=>`<option value="${k}" ${LIST_FILTER===k?'selected':''}>${l}</option>`).join('')}<option value="overdue" ${LIST_FILTER==='overdue'?'selected':''}>Follow-up overdue</option></select></div>
+ <div id="listbody">${listTable(filtered())}</div>`}
+function listTable(ps){if(!ps.length)return`<div class="card mute">No patients found.</div>`;const doc=isDoctor();
+ return`<div class="tablewrap"><table class="resp"><thead><tr><th>Patient</th><th>Age</th><th>Last visit</th><th>Appointment</th>${doc?'<th>Diagnosis</th>':''}<th>Agreed surgery price</th><th>Follow-up due</th><th>Status</th></tr></thead><tbody>
+ ${ps.map(p=>{const d=p.plan||{};const od=fuOverdue(p);return`<tr class="click" data-act="open" data-id="${p.id}">
+ <td data-l="Patient"><b>${esc(p.name)}</b> <span class="mute small">${esc(p.clinicId)}</span>${p.phone?`<br>${phoneBtns(p.phone)}`:''}</td><td data-l="Age">${esc(p.age||'—')}</td>
+ <td data-l="Last visit">${fmtD(p.lastVisit)}</td><td data-l="Appointment">${fmtD(p.appt)}</td>${doc?`<td data-l="Diagnosis">${esc(notesOf(p.id).diagnosis||'—')}</td>`:''}
+ <td data-l="Agreed surgery price">${d.surgery?.planned?money(d.surgery.price):'—'}</td>
+ <td data-l="Follow-up due">${winText(d.fu)}${od?' <span class="badge b-over">Overdue</span>':''}</td><td data-l="Status">${badge(statusKey(p))}</td></tr>`}).join('')}
+ </tbody></table></div><p class="mute small">${ps.length} patient${ps.length===1?'':'s'}. Click a row to open.</p>`}
+
+/* --- Admin page (intake, before the patient sees the doctor) --- */
+function intakeView(){
+ const p=CUR==='new'?null:(CUR?pById(CUR):undefined);
+ if(p===undefined){const t=today();const up=S.patients.filter(x=>x.appt>=t).sort((a,b)=>a.appt.localeCompare(b.appt)).slice(0,15);
+  return`<div class="row between" style="margin-bottom:12px"><h2>Admin page <span class="mute small" style="font-weight:400">· before the patient sees the doctor</span></h2><button class="btn pri" data-act="newp">+ New patient</button></div>
+  <div class="card">${searchBlock('intake')}</div>
+  <div class="card"><h3>Upcoming appointments</h3>${up.length?`<div class="results" style="max-height:none">${up.map(x=>`<div class="res" data-act="pick" data-id="${x.id}"><span><b>${esc(x.name)}</b> <span class="mute small">${esc(x.clinicId)}</span></span><span class="small">${fmtD(x.appt)} ${badge(statusKey(x))}</span></div>`).join('')}</div>`:'<p class="mute">No upcoming appointments.</p>'}</div>`}
+ const v=p||{name:'',clinicId:'',age:'',phone:'',ec:{name:'',rel:'',phone:''},appt:today(),kind:'',allergies:'',nurseNotes:'',nurseStatus:'draft'};
+ const returning=p&&p.lastVisit&&!newVisit(p);
+ return`<div class="row between" style="margin-bottom:12px"><div class="row"><button class="btn sm" data-act="back">← Back</button><h2>${p?esc(p.name):'New patient'}</h2>${p?badge(statusKey(p)):''}</div>
+  ${p&&isDoctor()?`<button class="btn sm" data-act="todoctor">Open doctor page →</button>`:''}</div>
+ ${p?`<div class="card row" style="gap:18px"><span><b>Patient:</b> ${phoneLine(p.phone)}</span>${p.ec.phone?`<span><b>${esc(p.ec.name||'Contact')}${p.ec.rel?` (${esc(p.ec.rel)})`:''}:</b> ${phoneLine(p.ec.phone)}</span>`:''}</div>`:''}
+ ${returning?`<p class="note small">This patient's last visit (${fmtD(p.lastVisit)}) is done. To book a new visit, change the appointment date below and save as ready for doctor.</p>`:''}
+ <form class="card" data-form="intake" autocomplete="off">
+ <div class="sec"><h3>Patient</h3><div class="grid">
+  ${fld('Patient name','name',v.name,{req:1,cls:'half'})}${fld('Clinic ID / record no.','clinicId',v.clinicId,{req:1})}${fld('Age','age',v.age,{type:'number',attrs:'min="0" max="120" inputmode="numeric"'})}
+  ${fld('Phone number','phone',v.phone,{type:'tel',cls:'half',attrs:'inputmode="tel" placeholder="e.g. 0100 123 4567"'})}</div></div>
+ <div class="sec"><h3>Relative / emergency contact</h3><div class="grid">
+  ${fld('Name','ecName',v.ec.name,{cls:'half'})}${fld('Relationship','ecRel',v.ec.rel)}${fld('Phone','ecPhone',v.ec.phone,{type:'tel',attrs:'inputmode="tel"'})}</div></div>
+ <div class="sec"><h3>Visit</h3><div class="grid">
+  ${fld('Appointment date','appt',v.appt,{type:'date',req:1})}
+  <div class="f half"><span>New or returning patient <b class="req">*</b></span>${radios('kind',[['new','New'],['returning','Returning']],v.kind,1)}</div>
+  <label class="f full"><span>Known allergies <button type="button" class="btn link small" data-act="nka">Set "None known"</button></span><input name="allergies" type="text" value="${esc(v.allergies)}" placeholder="e.g. Penicillin, latex — or None known"></label>
+  ${area('Notes for the doctor','nurseNotes',v.nurseNotes,3)}</div></div>
+ <div class="sticky-actions">
+  <button class="btn" name="mode" value="draft">${p&&needsDoctor(p)?'Save changes':'Save draft'}</button>
+  <button class="btn pri" name="mode" value="ready">Save as ready for doctor</button></div>
+ ${p?historyBlock(p):''}</form>
+ ${p&&p.plan?planCard(p):''}${p?invBlock(p):''}
+ ${p&&isAdmin()?`<p style="text-align:right"><button class="btn sm danger" data-act="delp" data-id="${p.id}">Delete this record</button></p>`:''}`}
+
+/* --- Doctor page (doctors only) --- */
+function doctorView(){
+ const p=CUR&&CUR!=='new'?pById(CUR):null;
+ if(!p){const q=S.patients.filter(needsDoctor).sort((a,b)=>a.appt.localeCompare(b.appt));
+  return`<h2 style="margin-bottom:12px">Doctor page <span class="mute small" style="font-weight:400">· after the visit</span></h2>
+  <div class="card">${searchBlock('doctor')}</div>
+  <div class="card"><h3>Ready for doctor (${q.length})</h3>${q.length?`<div class="results" style="max-height:none">${q.map(x=>`<div class="res" data-act="pick" data-id="${x.id}"><span><b>${esc(x.name)}</b> <span class="mute small">${esc(x.clinicId)} · ${esc(x.age||'?')} y${x.lastVisit?' · returning':''}</span></span><span class="small">${fmtD(x.appt)}${x.allergies&&!/^none/i.test(x.allergies)?' <span class="badge b-over">Allergy</span>':''}</span></div>`).join('')}</div>`:'<p class="mute">No patients waiting.</p>'}</div>`}
+ const pl=p.plan||{surgery:{planned:false,price:'',dateMode:'none',date:''},fu:{mode:'none',date:'',from:'',to:''},breast:{on:false,us:'',ck:{mode:'none',date:'',from:'',to:''}},status:''};
+ const nt=Object.assign({diagnosis:'',history:'',notes:'',meds:[],instructions:'',procedure:''},notesOf(p.id));
+ const allergy=p.allergies&&!/^none/i.test(p.allergies.trim());
+ const meds=nt.meds?.length?nt.meds:[{name:'',dose:'',instructions:'',duration:''}];
+ const sc=S.surg.filter(s=>s.patient_id===p.id).length;
+ const st=newVisit(p)?'':pl.status;
+ return`<div class="row between" style="margin-bottom:12px"><div class="row"><button class="btn sm" data-act="back">← Back</button><h2>${esc(p.name)}</h2>${badge(statusKey(p))}</div>
+  <div class="row"><button class="btn sm pri" data-act="surgeries">🩺 Surgeries & photos (${sc})</button><button class="btn sm" data-act="tonurse">Edit admin info</button></div></div>
+ <div class="card"><h3>From admin staff</h3>${p.nurseStatus!=='ready'?'<p class="note small">Admin staff have not marked this record ready yet.</p>':''}
+  ${allergy?`<p class="alert">Allergies: ${esc(p.allergies)}</p>`:''}
+  <div class="kv"><div><b>Clinic ID</b>${esc(p.clinicId)}</div><div><b>Age</b>${esc(p.age||'—')}</div><div><b>Patient</b>${p.kind==='returning'?'Returning':'New'}</div><div><b>Appointment</b>${fmtD(p.appt)}</div>
+  <div><b>Last visit</b>${fmtD(p.lastVisit)}</div><div class="half"><b>Phone</b>${phoneLine(p.phone)}</div>
+  <div class="full"><b>Emergency contact</b>${p.ec.name||p.ec.phone?`${esc(p.ec.name)} ${p.ec.rel?`(${esc(p.ec.rel)})`:''} · ${phoneLine(p.ec.phone)}`:'—'}</div>
+  ${allergy?'':`<div class="full"><b>Allergies</b>${esc(p.allergies||'Not recorded')}</div>`}
+  <div class="full"><b>Notes for doctor</b><span class="pre">${esc(p.nurseNotes||'—')}</span></div></div></div>
+ <form class="card" data-form="doctor" autocomplete="off">
+ ${newVisit(p)&&p.lastVisit?'<p class="note small">New visit: your previous notes are shown below — update them for today and choose a status.</p>':''}
+ <div class="sec"><h3>Assessment ${LOCK}</h3><div class="grid">${fld('Diagnosis','diagnosis',nt.diagnosis,{cls:'full'})}${area('History','history',nt.history,3)}${area('Visit notes','notes',nt.notes,3)}</div></div>
+ <div class="sec"><h3>Medication prescribed ${LOCK}</h3><div id="meds">${meds.map(medRow).join('')}</div><button type="button" class="btn sm" data-act="addmed">+ Add medication</button></div>
+ <div class="sec"><h3>Surgery plan</h3><label class="check"><input type="checkbox" name="sPlanned" ${pl.surgery?.planned?'checked':''}> Surgery planned</label>
+  <div class="grid" data-show="sPlanned=on" style="margin-top:12px"><label class="f half"><span>Planned operation ${LOCK}</span><input name="sProc" type="text" value="${esc(nt.procedure)}"></label>
+  ${fld(`Agreed surgery price (${CURRENCY})`,'sPrice',pl.surgery?.price,{type:'number',attrs:'min="0" step="any" inputmode="decimal"'})}<span></span>
+  <div class="f half"><span>Surgery date</span>${radios('sDateMode',[['none','No date agreed yet'],['agreed','Date agreed']],pl.surgery?.dateMode||'none')}</div>
+  ${fld('Agreed date','sDate',pl.surgery?.date,{type:'date',show:'sDateMode=agreed'})}</div>
+  <p class="mute small" data-show="sPlanned=on">Admin staff see the surgery date and price only. Nothing is charged by this app.</p></div>
+ <div class="sec"><h3>Follow-up</h3>${radios('fuMode',[['none','None'],['date','Date'],['window','Date window']],pl.fu?.mode||'none')}
+  <div class="grid" style="margin-top:12px">${fld('Follow-up date','fuDate',pl.fu?.date,{type:'date',show:'fuMode=date'})}
+  <div class="f half" data-show="fuMode=window"><span>Window</span><div class="row"><input type="date" name="fuFrom" value="${esc(pl.fu?.from)}" style="flex:1;width:auto" aria-label="From"> to <input type="date" name="fuTo" value="${esc(pl.fu?.to)}" style="flex:1;width:auto" aria-label="To"></div></div></div></div>
+ <div class="sec"><h3>Breast case</h3><label class="check"><input type="checkbox" name="bOn" ${pl.breast?.on?'checked':''}> This is a breast case</label>
+  <div data-show="bOn=on" style="margin-top:12px"><div class="grid">${fld('Reminder: contact patient to book ultrasound on','bUs',pl.breast?.us||'',{type:'date',cls:'half'})}</div>
+  <div class="f" style="margin-top:12px"><span>Breast check-up</span>${radios('ckMode',[['none','Not set'],['date','Date'],['window','Date window']],pl.breast?.ck?.mode||'none')}</div>
+  <div class="grid" style="margin-top:12px">${fld('Check-up date','ckDate',pl.breast?.ck?.date||'',{type:'date',show:'ckMode=date'})}
+  <div class="f half" data-show="ckMode=window"><span>Window</span><div class="row"><input type="date" name="ckFrom" value="${esc(pl.breast?.ck?.from||'')}" style="flex:1;width:auto" aria-label="From"> to <input type="date" name="ckTo" value="${esc(pl.breast?.ck?.to||'')}" style="flex:1;width:auto" aria-label="To"></div></div></div></div></div>
+ <div class="sec"><h3>Instructions and next steps ${LOCK}</h3><div class="grid">${area('','instructions',nt.instructions,3)}</div></div>
+ <div class="sec"><h3>Status <b class="req">*</b></h3>${radios('status',[['followup','Follow-up needed'],['surgery','Surgery planned'],['complete','Visit complete']],st,1)}</div>
+ <div class="sticky-actions"><button class="btn pri">Save doctor notes</button></div>
+ ${historyBlock(p)}</form>
+ ${planCard(p)}${invBlock(p)}`}
+const medRow=m=>`<div class="medrow"><label class="f"><span>Medication</span><input type="text" data-m="name" value="${esc(m.name)}"></label><label class="f"><span>Dose</span><input type="text" data-m="dose" value="${esc(m.dose)}"></label><label class="f"><span>Instructions</span><input type="text" data-m="instructions" value="${esc(m.instructions)}" placeholder="e.g. twice daily after meals"></label><label class="f"><span>Duration</span><input type="text" data-m="duration" value="${esc(m.duration)}" placeholder="e.g. 7 days"></label><button type="button" class="btn sm" data-act="delmed" aria-label="Remove medication">✕</button></div>`;
+
+/* --- Surgeries & photos (doctors only) --- */
+function surgeryView(){const p=pById(CUR);if(!p){VIEW='doctor';return doctorView()}
+ const list=S.surg.filter(s=>s.patient_id===p.id).sort((a,b)=>(b.surgery_date||'').localeCompare(a.surgery_date||''));
+ const s=SID==='new'?null:list.find(x=>x.id===SID);
+ const head=`<div class="row between" style="margin-bottom:12px"><div class="row"><button class="btn sm" data-act="${SID?'surglist':'todoctor'}">← Back</button><h2>${esc(p.name)} · Surgeries</h2></div><span class="lock">🔒 Doctors only</span></div>`;
+ if(!SID)return head+`<div class="card"><div class="row between"><h3 style="margin:0">Surgery records (${list.length})</h3><button class="btn pri" data-act="newsurg">+ Add surgery notes</button></div>
+  ${list.length?`<div class="results" style="max-height:none;margin-top:12px">${list.map(x=>`<div class="res" data-act="opensurg" data-id="${x.id}"><span><b>${esc(x.procedure||'Surgery')}</b></span><span class="small">${fmtD(x.surgery_date)}</span></div>`).join('')}</div>`:'<p class="mute">No surgery records yet.</p>'}</div>`;
+ const nt=notesOf(p.id),pl=p.plan?.surgery||{};
+ const v=s||{surgery_date:pl.dateMode==='agreed'?pl.date:today(),procedure:nt.procedure||'',notes:''};
+ return head+`<form class="card" data-form="surgery" autocomplete="off"><div class="grid">
+  ${fld('Surgery date','sdate',v.surgery_date||'',{type:'date'})}<label class="f half"><span>Operation</span><input name="sproc" type="text" value="${esc(v.procedure)}"></label><span></span>
+  ${area('Operation notes','snotes',v.notes,10)}</div>
+  <div class="sticky-actions">${s?`<button type="button" class="btn danger" data-act="delsurg" data-id="${s.id}">Delete</button>`:''}<button class="btn pri">${s?'Save changes':'Save surgery notes'}</button></div>
+  ${s?`<p class="mute small">Added by ${esc(userName(s.created_by))} on ${fmtDT(s.created_at)} · last changed ${fmtDT(s.updated_at)}</p>`:''}</form>
+  <div class="card"><div class="row between"><h3 style="margin:0">Photos</h3>${s?`<label class="btn pri">+ Add photos<input type="file" accept="image/*" multiple hidden data-upload-photo="${s.id}"></label>`:''}</div>
+  ${s?`<div class="photos" data-photos="${s.id}"><p class="mute small">Loading…</p></div>`:'<p class="mute small">Save the surgery notes first, then you can add photos.</p>'}
+  <p class="mute small">Photos are stored privately; only doctors can view them. Large photos are resized automatically.</p></div>`}
+async function fillPhotos(sid){const s=S.surg.find(x=>x.id===sid);const el=$(`[data-photos="${sid}"]`);if(!s||!el)return;const pre=`${s.patient_id}/${sid}`;
+ const{data,error}=await sb.storage.from(B_PHOTO).list(pre,{limit:200,sortBy:{column:'name',order:'asc'}});
+ if(error){el.innerHTML=`<p class="alert small">${esc(friendly(error))}</p>`;return}
+ const files=(data||[]).filter(f=>f.name&&!f.name.startsWith('.'));if(!files.length){el.innerHTML='<p class="mute small">No photos yet.</p>';return}
+ const paths=files.map(f=>`${pre}/${f.name}`);const{data:urls}=await sb.storage.from(B_PHOTO).createSignedUrls(paths,900);
+ el.innerHTML=paths.map((pth,i)=>`<div class="ph"><img src="${esc(urls?.[i]?.signedUrl||'')}" alt="Surgery photo ${i+1}" data-act="openphoto" data-path="${esc(pth)}"><button class="btn sm danger" data-act="delphoto" data-path="${esc(pth)}" aria-label="Delete photo">✕</button></div>`).join('')}
+
+/* --- Reminders --- */
+function remView(){const all=reminders();const over=all.filter(r=>r.overdue&&r.type!=='ultrasound'),due=all.filter(r=>!r.overdue&&r.type!=='ultrasound'),us=all.filter(r=>r.type==='ultrasound');
+ const sec=(title,list,empty)=>`<div class="card"><h3>${title} (${list.length})</h3>${list.length?list.map(remItem).join(''):`<p class="mute">${empty}</p>`}</div>`;
+ return`<h2 style="margin-bottom:6px">Reminders</h2><p class="mute small" style="margin-top:0">Items due within the next 7 days or overdue. Call or WhatsApp the patient, then record the outcome; booked or declined items drop off the list.</p>
+ ${sec('Overdue follow-ups — for staff review',over,'No overdue follow-ups.')}${sec('Follow-ups due (next 7 days)',due,'Nothing due this week.')}${sec('Breast ultrasound booking reminders',us,'No ultrasound calls due.')}
+ <p class="mute small">Overdue items are flagged for review only. This app never charges patients or applies fees.</p>`}
+function remItem(r){const p=r.p;const rt=r.r.from===r.r.to?fmtD(r.r.from):`${fmtD(r.r.from)} – ${fmtD(r.r.to)}`;
+ return`<div class="rem"><div><b>${esc(p.name)}</b> <span class="mute small">${esc(p.clinicId)} · last visit ${fmtD(p.lastVisit)}</span><br>
+ <span class="small">${esc(TYPE_LABEL[r.type])} · ${rt} ${r.overdue?'<span class="badge b-over">Overdue</span>':''}</span><br>
+ <span class="small">${p.phone?phoneLine(p.phone):'No phone'}</span>${p.ec.phone?`<br><span class="small">${esc(p.ec.name||'Contact')}${p.ec.rel?` (${esc(p.ec.rel)})`:''}: ${phoneLine(p.ec.phone)}</span>`:''}
+ ${r.last?`<br><span class="small mute">Last attempt: ${esc(r.last.outcome)} · ${fmtDT(r.last.t)} by ${esc(r.last.un)}</span>`:''}</div>
+ <div class="row"><button class="btn sm" data-act="open" data-id="${p.id}">Open</button><button class="btn sm pri" data-act="contact">Record contact</button></div>
+ <form data-form="contact" data-id="${p.id}" data-type="${r.type}" data-key="${r.key}" class="remform" hidden>
+ <select name="outcome" required aria-label="Outcome"><option value="">Outcome…</option>${OUTCOMES[r.type].map(o=>`<option>${o}</option>`).join('')}</select>
+ <input name="note" type="text" placeholder="Note (optional, e.g. booked for 12 Jan)"><button class="btn sm pri">Save</button></form></div>`}
+
+/* --- Activity / staff / account --- */
+function activityView(){return`<h2 style="margin-bottom:12px">Activity log</h2><p class="mute small">Who created or changed information (latest 400 entries). Recorded by the database itself; clinical content is never shown here.</p><div id="actbody"><p class="mute">Loading…</p></div>`}
+async function fillActivity(){const{data,error}=await sb.from('audit_log').select('*').order('at',{ascending:false}).limit(400);const el=$('#actbody');if(!el)return;
+ if(error){el.innerHTML=`<p class="alert">${esc(friendly(error))}</p>`;return}
+ el.innerHTML=`<div class="tablewrap"><table class="resp"><thead><tr><th>When</th><th>Staff</th><th>Patient</th><th>Action</th><th>Details</th></tr></thead><tbody>
+ ${data.map(x=>`<tr><td data-l="When">${fmtDT(x.at)}</td><td data-l="Staff">${esc(x.user_name)}</td><td data-l="Patient">${esc(x.patient_label||'—')}</td><td data-l="Action">${esc(x.action)}</td><td data-l="Details" class="small">${esc(x.details||'')}</td></tr>`).join('')}</tbody></table></div>`}
+function adminView(){const hasSample=S.patients.some(p=>p.sample);const pend=S.users.filter(u=>!u.role);
+ return`<h2 style="margin-bottom:12px">Staff & backup</h2>
+ ${pend.length?`<div class="card" style="border-color:#e6c27a"><h3>Waiting for approval (${pend.length})</h3>${pend.map(u=>`<div class="rem"><div><b>${esc(u.full_name)}</b><br><span class="small mute">${esc(u.email||'')} · requested ${fmtDT(u.created_at)}</span></div>
+  <div class="row"><button class="btn sm pri" data-act="approve" data-id="${u.id}" data-role="nurse">Approve as admin staff</button><button class="btn sm pri" data-act="approve" data-id="${u.id}" data-role="doctor">Approve as doctor</button><button class="btn sm danger" data-act="reject" data-id="${u.id}">Reject</button></div></div>`).join('')}
+  <p class="small mute">Only approve people you know. Anyone with the app address can request an account, but sees nothing until approved.</p></div>`:''}
+ <div class="card"><h3>Staff accounts</h3><div class="tablewrap"><table class="resp"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+ ${S.users.filter(u=>u.role).map(u=>`<tr><td data-l="Name">${esc(u.full_name)}</td><td data-l="Email">${esc(u.email||'')}</td><td data-l="Role">${roleName(u.role)}${u.is_admin?' · Manager':''}</td><td data-l="Status">${u.active?'Active':'<span class="mute">Deactivated</span>'}</td>
+ <td data-l="">${u.id===ME.id?'<span class="mute small">You</span>':`<div class="row" style="justify-content:flex-end">
+  <button class="btn sm" data-act="setrole" data-id="${u.id}" data-role="${u.role==='doctor'?'nurse':'doctor'}">Make ${u.role==='doctor'?'admin staff':'doctor'}</button>
+  <button class="btn sm" data-act="setadmin" data-id="${u.id}" data-v="${u.is_admin?'0':'1'}">${u.is_admin?'Remove manager':'Make manager'}</button>
+  <button class="btn sm ${u.active?'danger':''}" data-act="setactive" data-id="${u.id}" data-v="${u.active?'0':'1'}">${u.active?'Deactivate':'Reactivate'}</button></div>`}</td></tr>`).join('')}</tbody></table></div>
+ <p class="small mute"><b>Doctor</b>: everything. <b>Admin staff</b>: patient details, appointments, follow-up dates, reminders, uploading investigations — no diagnosis, notes, operations or photos. <b>Manager</b>: can also approve staff and export backups.</p></div>
+ <div class="card"><h3>Backup</h3><p class="small">The free database plan has no automatic backups. Export a copy regularly. <b>The file contains patient information</b> — keep it on a password-protected computer or encrypted USB, never in email or chat. ${isDoctor()?'Doctor notes are included. Photos and uploaded files are not — they stay in storage.':'Doctor notes are only included when a doctor exports.'}</p>
+ <button class="btn pri" data-act="export">Export backup</button></div>
+ <div class="card"><h3>Sample data</h3>${hasSample?`<p class="small">Remove the fictional sample patients before entering real patients.</p><button class="btn danger" data-act="clearsample">Remove sample patients</button>`:`<p class="small">Add 7 fictional patients to try the app.</p><button class="btn" data-act="addsample">Add sample patients</button>`}</div>`}
+function accountView(){return`<h2 style="margin-bottom:12px">My password</h2>
+ <form data-form="chpw" class="card grid" style="grid-template-columns:1fr;max-width:440px">${fld('New password (8+)','pw','',{req:1,type:'password',attrs:'minlength="8" autocomplete="new-password"'})}${fld('Confirm new password','pw2','',{req:1,type:'password',attrs:'autocomplete="new-password"'})}<button class="btn pri">Change password</button></form>`}
+
+/* ===== Events ===== */
+function leaveOk(){return!DIRTY||confirm('You have unsaved changes. Leave without saving?')}
+function go(v,id){if(!leaveOk())return;VIEW=v;if(id!==undefined)CUR=id;if(v!=='surgery')SID=null;render();window.scrollTo(0,0)}
+async function busy(f,fn){const bs=f?f.querySelectorAll('button'):[];bs.forEach(b=>b.disabled=true);BUSY=true;try{return await fn()}finally{BUSY=false;bs.forEach(b=>b.disabled=false)}}
+async function reloadRender(msg){await loadAll();DIRTY=false;render();if(msg)toast(msg)}
+async function updProfile(id,patch,what){const u=S.users.find(x=>x.id===id);const{error}=await sb.from('profiles').update(patch).eq('id',id);if(error)return alert(friendly(error));await audit(what,`${u.full_name} (${u.email||''})`);await reloadRender('Saved')}
+async function removePrefix(bucket,prefix){const{data}=await sb.storage.from(bucket).list(prefix,{limit:1000});const paths=(data||[]).filter(f=>f.name).map(f=>`${prefix}/${f.name}`);if(paths.length)await sb.storage.from(bucket).remove(paths)}
+
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.search){const ctx=t.dataset.search;Q[ctx]=t.value;
+  if(ctx==='list')$('#listbody').innerHTML=listTable(filtered());
+  else $('#res-'+ctx).innerHTML=resList(S.patients.filter(p=>matches(p,t.value)).slice(0,30),t.value);return}
+ if(t.form&&['intake','doctor','surgery'].includes(t.form.dataset.form))DIRTY=true});
+document.addEventListener('change',async e=>{const t=e.target;if(t.form)syncShow(t.form);if(t.matches('[data-filter]')){LIST_FILTER=t.value;render();return}
+ if(t.dataset.uploadInv&&t.files.length){const pid=t.dataset.uploadInv,p=pById(pid);const label=$('#inv-label')?.value.trim()||'',date=$('#inv-date')?.value||null;const files=[...t.files];
+  if(DIRTY&&!confirm('Uploading will refresh the page and discard unsaved form changes. Continue?')){t.value='';return}
+  toast('Uploading…');BUSY=true;try{const n=await uploadFiles(B_INV,pid,files,async(path,f,blob,type)=>{const{error}=await sb.from('investigations').insert({patient_id:pid,label,taken_date:date,file_path:path,file_name:f.name,mime:type,size_bytes:blob.size});if(error)throw error});
+   BUSY=false;await reloadRender(`${n} investigation${n===1?'':'s'} uploaded for ${p.name}`)}catch(x){BUSY=false;alert(friendly(x))}return}
+ if(t.dataset.uploadPhoto&&t.files.length){const sid=t.dataset.uploadPhoto,s=S.surg.find(x=>x.id===sid);const files=[...t.files];toast('Uploading photos…');
+  try{const n=await uploadFiles(B_PHOTO,`${s.patient_id}/${sid}`,files);await audit('Surgery photos added',`${n} photo${n===1?'':'s'}`,pById(s.patient_id));fillPhotos(sid);toast(`${n} photo${n===1?'':'s'} added`)}catch(x){alert(friendly(x))}}});
+document.addEventListener('click',async e=>{if(e.target.closest('a[href]'))return;const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,id=a.dataset.id;
+ if(a.tagName==='BUTTON'&&a.type!=='submit')e.preventDefault();
+ try{switch(act){
+ case'auth':AUTH=a.dataset.v;AUTH_MSG='';render();break;
+ case'recheck':await afterAuth();break;
+ case'logout':if(leaveOk())signOut('Signed out.');break;
+ case'applystale':{const y=window.scrollY;DIRTY=false;render();window.scrollTo(0,y);break}
+ case'go':go(a.dataset.v,['intake','doctor'].includes(a.dataset.v)?null:undefined);break;
+ case'newp':go('intake','new');break;
+ case'pick':go(VIEW==='doctor'?'doctor':'intake',id);break;
+ case'open':{const p=pById(id);go(isDoctor()&&(needsDoctor(p)||p.plan)?'doctor':'intake',id);break}
+ case'back':go(VIEW,null);break;
+ case'todoctor':go('doctor',CUR);break;
+ case'tonurse':go('intake',CUR);break;
+ case'surgeries':if(!leaveOk())return;DIRTY=false;VIEW='surgery';SID=null;render();window.scrollTo(0,0);break;
+ case'surglist':if(!leaveOk())return;DIRTY=false;SID=null;render();break;
+ case'newsurg':SID='new';render();break;
+ case'opensurg':SID=id;render();break;
+ case'delsurg':{const s=S.surg.find(x=>x.id===id);if(!confirm('Delete this surgery record and all its photos? This cannot be undone.'))return;
+  await removePrefix(B_PHOTO,`${s.patient_id}/${s.id}`);const{error}=await sb.from('surgeries').delete().eq('id',id);if(error)return alert(friendly(error));SID=null;await reloadRender('Surgery record deleted');break}
+ case'openphoto':openFile(B_PHOTO,a.dataset.path);break;
+ case'delphoto':{if(!confirm('Delete this photo?'))return;const{error}=await sb.storage.from(B_PHOTO).remove([a.dataset.path]);if(error)return alert(friendly(error));
+  await audit('Surgery photo deleted','',pById(CUR));fillPhotos(SID);break}
+ case'openinv':openFile(B_INV,a.dataset.path);break;
+ case'delinv':{const x=S.inv.find(i=>i.id===id);if(!confirm(`Delete investigation "${x.label||x.file_name}"?`))return;
+  await sb.storage.from(B_INV).remove([x.file_path]);const{error}=await sb.from('investigations').delete().eq('id',id);if(error)return alert(friendly(error));await reloadRender('Investigation deleted');break}
+ case'nka':a.closest('form').elements.allergies.value='None known';DIRTY=true;break;
+ case'addmed':$('#meds').insertAdjacentHTML('beforeend',medRow({name:'',dose:'',instructions:'',duration:''}));DIRTY=true;break;
+ case'delmed':a.closest('.medrow').remove();DIRTY=true;break;
+ case'contact':{const f=a.closest('.rem').querySelector('form');f.hidden=!f.hidden;if(!f.hidden)f.outcome.focus();break}
+ case'delp':{const p=pById(id);if(!confirm(`Permanently delete the record for ${p.name} (${p.clinicId}), including uploads and photos? This cannot be undone.`))return;
+  if(isDoctor()){for(const s of S.surg.filter(x=>x.patient_id===id))await removePrefix(B_PHOTO,`${id}/${s.id}`);const inv=S.inv.filter(x=>x.patient_id===id).map(x=>x.file_path);if(inv.length)await sb.storage.from(B_INV).remove(inv)}
+  const{error}=await sb.from('patients').delete().eq('id',id);if(error)return alert(friendly(error));DIRTY=false;CUR=null;VIEW='patients';await reloadRender('Record deleted');break}
+ case'addsample':{for(const[row,n]of sampleData()){const{data,error}=await sb.from('patients').insert(row).select();if(error)return alert(friendly(error));
+   if(n&&isDoctor()){const r2=await sb.from('doctor_notes').insert({patient_id:data[0].id,data:n});if(r2.error)return alert(friendly(r2.error))}}
+  await reloadRender('Sample patients added');break}
+ case'clearsample':{if(!confirm('Remove all fictional sample patients?'))return;const{error}=await sb.from('patients').delete().eq('is_sample',true);if(error)return alert(friendly(error));await reloadRender('Sample patients removed');break}
+ case'export':{if(!confirm('The backup file will contain patient information in readable form. Save it only somewhere secure. Continue?'))return;
+  const doc=isDoctor();const[p,c,l,inv,n,sg]=await Promise.all([fetchAll('patients','created_at'),fetchAll('contacts','created_at'),fetchAll('audit_log','at'),fetchAll('investigations','created_at'),doc?fetchAll('doctor_notes','created_at'):[],doc?fetchAll('surgeries','created_at'):[]]);
+  const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),patients:p,doctor_notes:n,surgeries:sg,investigations:inv,contacts:c,audit_log:l},null,1)],{type:'application/json'});
+  const u=URL.createObjectURL(blob);const lk=document.createElement('a');lk.href=u;lk.download=`clinic-backup-${today()}.json`;lk.click();setTimeout(()=>URL.revokeObjectURL(u),2000);await audit('Exported backup',`${p.length} patients`);break}
+ case'approve':await updProfile(id,{role:a.dataset.role,active:true},`Approved staff account as ${roleName(a.dataset.role)}`);break;
+ case'reject':if(confirm('Reject this account request? They will not be able to see anything.'))await updProfile(id,{active:false,role:null},'Rejected staff account request');break;
+ case'setrole':await updProfile(id,{role:a.dataset.role},`Changed staff role to ${roleName(a.dataset.role)}`);break;
+ case'setadmin':await updProfile(id,{is_admin:a.dataset.v==='1'},a.dataset.v==='1'?'Made manager':'Removed manager');break;
+ case'setactive':{const on=a.dataset.v==='1';if(!on&&!confirm('Deactivate this account? They will no longer see any patient data.'))return;await updProfile(id,{active:on},on?'Reactivated staff account':'Deactivated staff account');break}
+ }}catch(x){console.error(x);alert(friendly(x))}});
+
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,h=f.dataset.form;const fd=new FormData(f);const g=k=>(fd.get(k)??'').toString().trim();
+ try{switch(h){
+ case'login':await busy(f,async()=>{const{error}=await sb.auth.signInWithPassword({email:g('email'),password:fd.get('pw')});
+  if(error){AUTH_MSG=/confirm/i.test(error.message)?'Please confirm your email address first (check your inbox).':/Invalid login/i.test(error.message)?'Wrong email or password.':friendly(error);render();return}
+  AUTH_MSG='';VIEW='patients';CUR=null;await afterAuth();if(S)audit('Signed in')});break;
+ case'signup':{if(fd.get('pw')!==fd.get('pw2'))return alert('Passwords do not match.');
+  await busy(f,async()=>{const{data,error}=await sb.auth.signUp({email:g('email'),password:fd.get('pw'),options:{data:{full_name:g('name')},emailRedirectTo:location.href.split('#')[0]}});
+  if(error){AUTH_MSG=friendly(error);render();return}
+  if(data.session){AUTH_MSG='';await afterAuth()}else{AUTH='login';AUTH_MSG='Account created. Check your email to confirm it, then sign in. The manager must also approve your account.';render()}});break}
+ case'forgot':await busy(f,async()=>{const{error}=await sb.auth.resetPasswordForEmail(g('email'),{redirectTo:location.href.split('#')[0]});
+  AUTH='login';AUTH_MSG=error?friendly(error):'If that email has an account, a reset link is on its way.';render()});break;
+ case'recover':case'chpw':{if(fd.get('pw')!==fd.get('pw2'))return alert('Passwords do not match.');
+  await busy(f,async()=>{const{error}=await sb.auth.updateUser({password:fd.get('pw')});if(error)return alert(friendly(error));
+  if(h==='recover'){RECOVERY=false;history.replaceState(null,'',location.pathname);await afterAuth()}else{await audit('Changed own password');VIEW='patients';render()}toast('Password changed')});break}
+ case'intake':{const mode=e.submitter?.value||'draft';const isNew=CUR==='new';const old=isNew?null:pById(CUR);
+  const row={name:g('name'),clinic_id:g('clinicId'),age:g('age')===''?null:parseInt(g('age'),10),phone:g('phone'),ec:{name:g('ecName'),rel:g('ecRel'),phone:g('ecPhone')},appt:g('appt')||null,kind:g('kind')||null,allergies:g('allergies'),nurse_notes:g('nurseNotes')};
+  if(S.patients.some(x=>x!==old&&x.clinicId.toLowerCase()===row.clinic_id.toLowerCase()))return alert(`Clinic ID ${row.clinic_id} is already used by another patient. Search for it instead of creating a duplicate.`);
+  if(mode==='ready'&&!row.allergies&&!confirm('Allergies are empty. Mark as ready for doctor anyway?'))return;
+  if(mode==='ready'&&old&&old.lastVisit&&row.appt&&row.appt<=old.lastVisit&&!confirm(`The appointment date is the same as the last visit (${fmtD(old.lastVisit)}). For a new visit, change the appointment date first. Save anyway?`))return;
+  row.nurse_status=mode==='ready'?'ready':(old&&old.nurseStatus==='ready'&&old.appt===row.appt?'ready':'draft');
+  await busy(f,async()=>{let res;
+   if(isNew)res=await sb.from('patients').insert(row).select();
+   else res=await sb.from('patients').update(row).eq('id',old.id).eq('updated_at',old.updatedAt).select();
+   if(res.error)return alert(friendly(res.error));
+   if(!res.data.length)return alert('Someone else changed this record while you were editing. Your changes were not saved — copy anything you need, then open the record again.');
+   CUR=res.data[0].id;await reloadRender(mode==='ready'?'Saved — ready for doctor':'Saved')});break}
+ case'doctor':{const p=pById(CUR);
+  const notes={diagnosis:g('diagnosis'),history:g('history'),notes:g('notes'),instructions:g('instructions'),procedure:fd.get('sPlanned')==='on'?g('sProc'):'',
+   meds:[...f.querySelectorAll('.medrow')].map(r=>{const m={};r.querySelectorAll('[data-m]').forEach(i=>m[i.dataset.m]=i.value.trim());return m}).filter(m=>m.name||m.dose||m.instructions||m.duration)};
+  const plan={surgery:{planned:fd.get('sPlanned')==='on',price:g('sPrice'),dateMode:g('sDateMode')||'none',date:g('sDate')},
+   fu:{mode:g('fuMode')||'none',date:g('fuDate'),from:g('fuFrom'),to:g('fuTo')},
+   breast:{on:fd.get('bOn')==='on',us:g('bUs'),ck:{mode:g('ckMode')||'none',date:g('ckDate'),from:g('ckFrom'),to:g('ckTo')}},status:g('status')};
+  const s=plan.surgery;if(!s.planned){s.price='';s.dateMode='none'}if(s.dateMode!=='agreed')s.date='';
+  if(s.dateMode==='agreed'&&!s.date)return alert('Enter the agreed surgery date, or choose "No date agreed yet".');
+  if(s.price!==''&&Number(s.price)<0)return alert('Price cannot be negative.');
+  const cleanW=(w,lbl)=>{if(w.mode!=='date')w.date='';if(w.mode!=='window'){w.from='';w.to=''}
+   if(w.mode==='date'&&!w.date)return`Enter the ${lbl} date.`;if(w.mode==='window'){if(!w.from||!w.to)return`Enter both dates of the ${lbl} window.`;if(w.to<w.from)return`The ${lbl} window ends before it starts.`}return''};
+  let err=cleanW(plan.fu,'follow-up');if(err)return alert(err);
+  if(!plan.breast.on)plan.breast={on:false,us:'',ck:{mode:'none',date:'',from:'',to:''}};else{err=cleanW(plan.breast.ck,'check-up');if(err)return alert(err)}
+  if(!plan.status)return alert('Choose a status: Follow-up needed, Surgery planned or Visit complete.');
+  const lastVisit=p.appt&&p.appt<=today()?p.appt:today();
+  await busy(f,async()=>{const{data,error}=await sb.rpc('save_doctor_visit',{p_id:p.id,p_expected:p.updatedAt,p_plan:plan,p_last_visit:lastVisit,p_notes:notes});
+   if(error)return alert(friendly(error));
+   if(!data)return alert('Someone else changed this record while you were editing (for example admin staff updated it). Your notes were not saved — copy them, then open the record again.');
+   await reloadRender('Doctor notes saved')});break}
+ case'surgery':{const p=pById(CUR);const row={surgery_date:g('sdate')||null,procedure:g('sproc'),notes:g('snotes')};
+  await busy(f,async()=>{let res;if(SID==='new')res=await sb.from('surgeries').insert({...row,patient_id:p.id}).select();else res=await sb.from('surgeries').update(row).eq('id',SID).select();
+   if(res.error)return alert(friendly(res.error));SID=res.data[0].id;await reloadRender('Surgery notes saved')});break}
+ case'contact':await busy(f,async()=>{const{error}=await sb.from('contacts').insert({patient_id:f.dataset.id,type:f.dataset.type,due_key:f.dataset.key,outcome:g('outcome'),note:g('note')});
+  if(error)return alert(friendly(error));await reloadRender('Contact recorded')});break;
+ }}catch(x){console.error(x);alert(friendly(x))}});
+window.addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
+
+/* ===== Start ===== */
+(async()=>{app.innerHTML='<div class="loginbox"><p class="mute" style="text-align:center">Loading…</p></div>';
+ try{const{data:{session}}=await sb.auth.getSession();if(session&&!RECOVERY)await afterAuth();else render()}catch(e){AUTH_MSG=friendly(e);render()}})();
+
+</script>
+</body>
+</html>
