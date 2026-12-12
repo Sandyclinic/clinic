@@ -109,6 +109,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--pri)}
 .ph{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#eef1f3;display:block}
 .ph button{position:absolute;top:6px;right:6px;background:#fff}
 @media (max-width:760px){.kv .half{grid-column:1/-1}}
+.editing{background:var(--blubg);color:var(--blu);border:1px solid #b9cdee;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.editing.new{background:var(--grnbg);color:var(--grn);border-color:#a8d9b5}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
@@ -125,7 +127,7 @@ const B_INV='investigations', B_PHOTO='surgery-photos';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let ME=null, S=null, AUTH='login', AUTH_MSG='', RECOVERY=false;
 let VIEW='patients', CUR=null, SID=null, DIRTY=false, idleT=null, chan=null, reloadT=null, BUSY=false;
-const Q={intake:'',doctor:'',list:''}; let LIST_FILTER='';
+const Q={intake:'',doctor:'',list:''}; let LIST_FILTER=''; const DRAFTS={};
 
 /* ===== Helpers ===== */
 const $=(s,r=document)=>r.querySelector(s);
@@ -216,7 +218,7 @@ sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;rend
  if(ev==='SIGNED_OUT'){ME=null;S=null;if(chan){sb.removeChannel(chan);chan=null}render()}});
 function bumpIdle(){if(!S)return;clearTimeout(idleT);idleT=setTimeout(()=>signOut('Signed out after '+IDLE_MIN+' minutes without activity.'),IDLE_MIN*60000)}
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,bumpIdle,{passive:true}));
-async function signOut(msg){document.querySelectorAll('.toast').forEach(t=>t.remove());AUTH_MSG=msg||'';AUTH='login';DIRTY=false;CUR=null;SID=null;Q.intake=Q.doctor=Q.list='';clearTimeout(idleT);await sb.auth.signOut();ME=null;S=null;render()}
+async function signOut(msg){for(const k in DRAFTS)delete DRAFTS[k];DIRTY=false;document.querySelectorAll('.toast').forEach(t=>t.remove());AUTH_MSG=msg||'';AUTH='login';DIRTY=false;CUR=null;SID=null;Q.intake=Q.doctor=Q.list='';clearTimeout(idleT);await sb.auth.signOut();ME=null;S=null;render()}
 
 /* ===== Sample data (fictional) ===== */
 function sampleData(){const t=today();
@@ -252,7 +254,7 @@ function fuOverdue(p){const r=range(p.plan?.fu);if(!r||r.to>=today())return fals
 /* ===== Rendering ===== */
 const app=$('#app');
 function render(){
- $('#stale')?.remove();
+ capture();$('#stale')?.remove();
  if(RECOVERY){app.innerHTML=recoveryView();return}
  if(!ME){app.innerHTML=authView();setTimeout(()=>$('#lu')?.focus());return}
  if(!S){app.innerHTML=pendingView();return}
@@ -269,10 +271,12 @@ function render(){
   <nav class="nav">${tabs.map(([v,l])=>`<button class="${on(v)?'on':''}" data-act="go" data-v="${v}">${l}</button>`).join('')}</nav></div>
   <main>${({patients:listView,intake:intakeView,doctor:doctorView,surgery:surgeryView,reminders:remView,activity:activityView,admin:adminView,account:accountView}[VIEW]||listView)()}</main>`;
  DIRTY=false;document.querySelectorAll('form').forEach(syncShow);
+ document.querySelectorAll('main form[data-form="intake"],main form[data-form="doctor"],main form[data-form="surgery"]').forEach(f=>{f.dataset.key=`${f.dataset.form}:${CUR}:${SID||''}`;restoreDraft(f)});
  const h=$('[data-hist]');if(h)fillHistory(h.dataset.hist);
  if(VIEW==='activity')fillActivity();
  const ph=$('[data-photos]');if(ph)fillPhotos(ph.dataset.photos);
  const th=$('[data-invthumbs]');if(th)fillInvThumbs(th.dataset.invthumbs);
+ const nh=$('[data-noteshist]');if(nh)nh.addEventListener('toggle',()=>{if(nh.open)fillNotesHist(nh.dataset.noteshist)},{once:true});
 }
 function authView(){const msg=AUTH_MSG?`<p class="note small">${esc(AUTH_MSG)}</p>`:'';
  if(AUTH==='signup')return`<div class="loginbox"><div class="card"><h2>New staff account</h2><p class="mute small">After you create it, the clinic manager must approve it before you can see patients.</p>${msg}
@@ -360,9 +364,12 @@ function intakeView(){
  const v=p||{name:'',clinicId:'',age:'',phone:'',ec:{name:'',rel:'',phone:''},appt:today(),kind:'',allergies:'',nurseNotes:'',nurseStatus:'draft'};
  const returning=p&&p.lastVisit&&!newVisit(p);
  return`<div class="row between" style="margin-bottom:12px"><div class="row"><button class="btn sm" data-act="back">← Back</button><h2>${p?esc(p.name):'New patient'}</h2>${p?badge(statusKey(p)):''}</div>
+  ${p?'':''}
   ${p&&isDoctor()?`<button class="btn sm" data-act="todoctor">Open doctor page →</button>`:''}</div>
  ${p?`<div class="card row" style="gap:18px"><span><b>Patient:</b> ${phoneLine(p.phone)}</span>${p.ec.phone?`<span><b>${esc(p.ec.name||'Contact')}${p.ec.rel?` (${esc(p.ec.rel)})`:''}:</b> ${phoneLine(p.ec.phone)}</span>`:''}</div>`:''}
  ${returning?`<p class="note small">This patient's last visit (${fmtD(p.lastVisit)}) is done. To book a new visit, change the appointment date below and save as ready for doctor.</p>`:''}
+ ${p?`<div class="editing">✏️ You are editing the existing record of <b>${esc(p.name)}</b> (${esc(p.clinicId)}). For a different person, use <button type="button" class="btn sm pri" data-act="newp">+ New patient</button></div>`
+   :`<div class="editing new">➕ New patient — a new record will be created.</div>`}
  <form class="card" data-form="intake" autocomplete="off">
  <div class="sec"><h3>Patient</h3><div class="grid">
   ${fld('Patient name','name',v.name,{req:1,cls:'half'})}${fld('Clinic ID / record no.','clinicId',v.clinicId,{req:1})}${fld('Age','age',v.age,{type:'number',attrs:'min="0" max="120" inputmode="numeric"'})}
@@ -425,7 +432,15 @@ function doctorView(){
  <div class="sec"><h3>Status <b class="req">*</b></h3>${radios('status',[['followup','Follow-up needed'],['surgery','Surgery planned'],['complete','Visit complete']],st,1)}</div>
  <div class="sticky-actions"><button class="btn pri">Save doctor notes</button></div>
  ${historyBlock(p)}</form>
+ <div class="card"><details data-noteshist="${p.id}"><summary>Previous versions of doctor notes</summary><div class="small" id="nh-${p.id}"><p class="mute">Loading…</p></div></details></div>
  ${planCard(p)}${invBlock(p)}`}
+async function fillNotesHist(pid){const el=$('#nh-'+pid);if(!el)return;const{data,error}=await sb.from('doctor_notes_history').select('*').eq('patient_id',pid).order('saved_at',{ascending:false}).limit(50);
+ if(error){el.innerHTML='<p class="mute">Not available yet — run the latest database setup script.</p>';return}
+ if(!data.length){el.innerHTML='<p class="mute">No earlier versions yet. Each time notes are changed, the previous version is kept here.</p>';return}
+ const t=(l,v)=>v?`<div><b>${l}:</b> <span class="pre">${esc(v)}</span></div>`:'';
+ el.innerHTML=data.map(h=>{const d=h.data||{};return`<div class="file" style="display:block"><div class="mute">Version replaced on ${fmtDT(h.saved_at)}${h.saved_by_name?' by '+esc(h.saved_by_name):''}</div>
+  ${t('Diagnosis',d.diagnosis)}${t('History',d.history)}${t('Visit notes',d.notes)}${t('Planned operation',d.procedure)}${t('Instructions',d.instructions)}
+  ${(d.meds||[]).length?`<div><b>Medications:</b> ${d.meds.map(m=>esc([m.name,m.dose,m.instructions,m.duration].filter(Boolean).join(' · '))).join('; ')}</div>`:''}</div>`}).join('')}
 const medRow=m=>`<div class="medrow"><label class="f"><span>Medication</span><input type="text" data-m="name" value="${esc(m.name)}"></label><label class="f"><span>Dose</span><input type="text" data-m="dose" value="${esc(m.dose)}"></label><label class="f"><span>Instructions</span><input type="text" data-m="instructions" value="${esc(m.instructions)}" placeholder="e.g. twice daily after meals"></label><label class="f"><span>Duration</span><input type="text" data-m="duration" value="${esc(m.duration)}" placeholder="e.g. 7 days"></label><button type="button" class="btn sm" data-act="delmed" aria-label="Remove medication">✕</button></div>`;
 
 /* --- Surgeries & photos (doctors only) --- */
@@ -493,7 +508,19 @@ function accountView(){return`<h2 style="margin-bottom:12px">My password</h2>
  <form data-form="chpw" class="card grid" style="grid-template-columns:1fr;max-width:440px">${fld('New password (8+)','pw','',{req:1,type:'password',attrs:'minlength="8" autocomplete="new-password"'})}${fld('Confirm new password','pw2','',{req:1,type:'password',attrs:'autocomplete="new-password"'})}<button class="btn pri">Change password</button></form>`}
 
 /* ===== Events ===== */
-function leaveOk(){return!DIRTY||confirm('You have unsaved changes. Leave without saving?')}
+function leaveOk(){return true} // unsaved typing is kept (see capture/restoreDraft), so switching pages never loses it
+function capture(){if(!DIRTY)return;const f=document.querySelector('main form[data-key]');if(!f)return;const vals={};
+ for(const el of f.elements){if(!el.name||el.tagName==='BUTTON')continue;
+  if(el.type==='radio'){if(el.checked)vals[el.name]=el.value;else if(!(el.name in vals))vals[el.name]=null}
+  else if(el.type==='checkbox')vals[el.name]=el.checked;else vals[el.name]=el.value}
+ const meds=[...f.querySelectorAll('.medrow')].map(r=>{const m={};r.querySelectorAll('[data-m]').forEach(i=>m[i.dataset.m]=i.value);return m});
+ DRAFTS[f.dataset.key]={vals,meds}}
+function restoreDraft(f){const d=DRAFTS[f.dataset.key];if(!d)return;
+ if(f.dataset.form==='doctor'&&$('#meds'))$('#meds').innerHTML=(d.meds.length?d.meds:[{}]).map(m=>medRow({name:m.name||'',dose:m.dose||'',instructions:m.instructions||'',duration:m.duration||''})).join('');
+ for(const el of f.elements){if(!el.name||el.tagName==='BUTTON'||!(el.name in d.vals))continue;const v=d.vals[el.name];
+  if(el.type==='radio')el.checked=el.value===v;else if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}
+ syncShow(f);DIRTY=true;
+ f.insertAdjacentHTML('afterbegin','<p class="note small row between" style="margin-top:0">Your unsaved changes were kept. Remember to save. <button type="button" class="btn sm" data-act="discard">Discard changes</button></p>')}
 function go(v,id){if(!leaveOk())return;VIEW=v;if(id!==undefined)CUR=id;if(v!=='surgery')SID=null;render();window.scrollTo(0,0)}
 async function busy(f,fn){const bs=f?f.querySelectorAll('button'):[];bs.forEach(b=>b.disabled=true);BUSY=true;try{return await fn()}finally{BUSY=false;bs.forEach(b=>b.disabled=false)}}
 async function reloadRender(msg){await loadAll();DIRTY=false;render();if(msg)toast(msg)}
@@ -517,17 +544,20 @@ document.addEventListener('click',async e=>{if(e.target.closest('a[href]'))retur
  try{switch(act){
  case'auth':AUTH=a.dataset.v;AUTH_MSG='';render();break;
  case'recheck':await afterAuth();break;
- case'logout':if(leaveOk())signOut('Signed out.');break;
- case'applystale':{const y=window.scrollY;DIRTY=false;render();window.scrollTo(0,y);break}
- case'go':go(a.dataset.v,['intake','doctor'].includes(a.dataset.v)?null:undefined);break;
+ case'logout':if(!DIRTY||confirm('You have unsaved changes. Sign out anyway?'))signOut('Signed out.');break;
+ case'applystale':{const y=window.scrollY;render();window.scrollTo(0,y);break}
+ case'discard':{const f=a.closest('form');delete DRAFTS[f.dataset.key];DIRTY=false;render();break}
+ case'go':{const v=a.dataset.v;let id;
+  if(v==='intake'||v==='doctor'){const inPatient=CUR&&CUR!=='new'&&['intake','doctor','surgery'].includes(VIEW)&&pById(CUR);id=inPatient&&VIEW!==v?CUR:null}
+  go(v,id);break}
  case'newp':go('intake','new');break;
  case'pick':go(VIEW==='doctor'?'doctor':'intake',id);break;
  case'open':{const p=pById(id);go(isDoctor()&&(needsDoctor(p)||p.plan)?'doctor':'intake',id);break}
  case'back':go(VIEW,null);break;
  case'todoctor':go('doctor',CUR);break;
  case'tonurse':go('intake',CUR);break;
- case'surgeries':if(!leaveOk())return;DIRTY=false;VIEW='surgery';SID=null;render();window.scrollTo(0,0);break;
- case'surglist':if(!leaveOk())return;DIRTY=false;SID=null;render();break;
+ case'surgeries':VIEW='surgery';SID=null;render();window.scrollTo(0,0);break;
+ case'surglist':SID=null;render();break;
  case'newsurg':SID='new';render();break;
  case'opensurg':SID=id;render();break;
  case'delsurg':{const s=S.surg.find(x=>x.id===id);if(!confirm('Delete this surgery record and all its photos? This cannot be undone.'))return;
@@ -577,6 +607,9 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  case'intake':{const mode=e.submitter?.value||'draft';const isNew=CUR==='new';const old=isNew?null:pById(CUR);
   const row={name:g('name'),clinic_id:g('clinicId'),age:g('age')===''?null:parseInt(g('age'),10),phone:g('phone'),ec:{name:g('ecName'),rel:g('ecRel'),phone:g('ecPhone')},appt:g('appt')||null,kind:g('kind')||null,allergies:g('allergies'),nurse_notes:g('nurseNotes')};
   if(S.patients.some(x=>x!==old&&x.clinicId.toLowerCase()===row.clinic_id.toLowerCase()))return alert(`Clinic ID ${row.clinic_id} is already used by another patient. Search for it instead of creating a duplicate.`);
+  if(old){const nm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');const first=x=>nm(x).split(' ')[0];
+   const nameCh=nm(old.name)!==nm(row.name),idCh=nm(old.clinicId)!==nm(row.clinic_id),phCh=String(old.phone).replace(/\D/g,'')!==String(row.phone).replace(/\D/g,'');
+   if(nameCh&&(first(old.name)!==first(row.name)||idCh||phCh)&&!confirm(`⚠️ This will REPLACE the record of\n   ${old.name} (${old.clinicId})\nwith\n   ${row.name} (${row.clinic_id}).\n\nIf this is a DIFFERENT person, press Cancel, then use "+ New patient".\n\nPress OK only if you are correcting the same patient's details.`))return}
   if(mode==='ready'&&!row.allergies&&!confirm('Allergies are empty. Mark as ready for doctor anyway?'))return;
   if(mode==='ready'&&old&&old.lastVisit&&row.appt&&row.appt<=old.lastVisit&&!confirm(`The appointment date is the same as the last visit (${fmtD(old.lastVisit)}). For a new visit, change the appointment date first. Save anyway?`))return;
   row.nurse_status=mode==='ready'?'ready':(old&&old.nurseStatus==='ready'&&old.appt===row.appt?'ready':'draft');
@@ -585,7 +618,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
    else res=await sb.from('patients').update(row).eq('id',old.id).eq('updated_at',old.updatedAt).select();
    if(res.error)return alert(friendly(res.error));
    if(!res.data.length)return alert('Someone else changed this record while you were editing. Your changes were not saved — copy anything you need, then open the record again.');
-   CUR=res.data[0].id;await reloadRender(mode==='ready'?'Saved — ready for doctor':'Saved')});break}
+   delete DRAFTS[f.dataset.key];CUR=null;await reloadRender(`${row.name} saved${mode==='ready'?' — ready for doctor':''}`)});break}
  case'doctor':{const p=pById(CUR);
   const notes={diagnosis:g('diagnosis'),history:g('history'),notes:g('notes'),instructions:g('instructions'),procedure:fd.get('sPlanned')==='on'?g('sProc'):'',
    meds:[...f.querySelectorAll('.medrow')].map(r=>{const m={};r.querySelectorAll('[data-m]').forEach(i=>m[i.dataset.m]=i.value.trim());return m}).filter(m=>m.name||m.dose||m.instructions||m.duration)};
@@ -604,10 +637,10 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   await busy(f,async()=>{const{data,error}=await sb.rpc('save_doctor_visit',{p_id:p.id,p_expected:p.updatedAt,p_plan:plan,p_last_visit:lastVisit,p_notes:notes});
    if(error)return alert(friendly(error));
    if(!data)return alert('Someone else changed this record while you were editing (for example admin staff updated it). Your notes were not saved — copy them, then open the record again.');
-   await reloadRender('Doctor notes saved')});break}
+   delete DRAFTS[f.dataset.key];await reloadRender('Doctor notes saved')});break}
  case'surgery':{const p=pById(CUR);const row={surgery_date:g('sdate')||null,procedure:g('sproc'),notes:g('snotes')};
   await busy(f,async()=>{let res;if(SID==='new')res=await sb.from('surgeries').insert({...row,patient_id:p.id}).select();else res=await sb.from('surgeries').update(row).eq('id',SID).select();
-   if(res.error)return alert(friendly(res.error));SID=res.data[0].id;await reloadRender('Surgery notes saved')});break}
+   if(res.error)return alert(friendly(res.error));delete DRAFTS[f.dataset.key];SID=res.data[0].id;await reloadRender('Surgery notes saved')});break}
  case'contact':await busy(f,async()=>{const{error}=await sb.from('contacts').insert({patient_id:f.dataset.id,type:f.dataset.type,due_key:f.dataset.key,outcome:g('outcome'),note:g('note')});
   if(error)return alert(friendly(error));await reloadRender('Contact recorded')});break;
  }}catch(x){console.error(x);alert(friendly(x))}});
